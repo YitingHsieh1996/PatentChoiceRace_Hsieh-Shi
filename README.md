@@ -9,18 +9,25 @@ Software Requirements: Stata 18
 Required Packages: Stata: reghdfe, ftools, stset, stcox
 
 2. Data Sources and Availability
-All data used in this study are derived from publicly available domain resources. Due to the large file sizes of the raw datasets, we provide the cleaned, merged analysis dataset in this repository, along with instructions on how to obtain the raw data:
+All data used in this study are derived from publicly available domain resources, but some of them require registration. Due to the large file sizes of the raw datasets, we provide the cleaned, merged analysis dataset in this repository, along with instructions on how to obtain the raw data:
 
-(1) USPTO PatEx Database (March 2003 – November 2021)
+a. USPTO PatEx Database (March 2003 – November 2021)
 Source: U.S. Patent and Trademark Office (USPTO) Patent Examination Research Dataset.
 Variables used: Application ID, firm size dummy, filing date, first filing country, application status, CDC sector code, etc.
-(2) USPTO PatentsView Database (2003 – Present)
+Access: https://www.uspto.gov/ip-policy/economic-research/research-datasets/patent-examination-research-dataset-public-pair
+
+b. USPTO PatentsView Database (2003 – Present)
 Source: USPTO PatentsView bulk data downloads.
 Variables used: Application ID, patent ID, filing date, grant date, name of assignee, first filing country, CDC sector code, forward citations, etc.
-(3) Patent Claims Research Dataset & USPTO Bulk Patent Application Full-Text Data
-Source: USPTO Office of the Chief Economist (OCE) & USPTO Bulk Data Storage System.
+Access: https://www.uspto.gov/ip-policy/economic-research/patentsview/data (Public with registration)
+
+c. Patent Claims Research Dataset & USPTO Bulk Patent Application Full-Text Data
+Source: USPTO Patent Claims Research Dataset & USPTO Bulk Data Patent Application Full-Text Data
 Variables used: Application ID, Number of claims per application.
-(4) Google Search Index (2006 – 2022)
+Access: Patent Claims Research Dataset https://www.uspto.gov/ip-policy/economic-research/research-datasets/patent-claims-research-dataset
+USPTO Bulk Patent Application Full-Text Data https://data.uspto.gov/bulkdata/datasets/appxml?fileDataFromDate=2025-12-10&fileDataToDate=2026-12-10 (Public with registration)
+
+d. Google Search Index (2006 – 2022)
 Source: Google Trends.
 Variables used: Monthly and weekly search index for the keyword `"America Invents Act"`.
 
@@ -28,7 +35,7 @@ Variables used: Monthly and weekly search index for the keyword `"America Invent
 Folder / File Path	Description
 ├── README.md	This documentation file
 ├── data/	Cleaned and merged analysis datasets
-│   ├──survival_anlys_data.dta	Application data for filing counts and application status
+│   ├──survival_anlys_data.dta	Application data for filing counts and application status. 
 │   ├──patex_app_claims_20260720.dta	Application data for claim counts
 │   ├──patview_patlevel.dta	Granted patent data for forward citations
 │   ├──aia_shifting_monthidx.dta	Google search index data for control variables
@@ -41,17 +48,24 @@ Folder / File Path	Description
        ├──  table/	Output directory for generated tables
        └── figure/	Output directory for generated figures
 
+Since the datasets are larger than 25 MB, we store them on Google Drive.
+survival_anlys_data.dta : https://drive.google.com/file/d/1W9cDNk69kTEuUVuIObMToKDngwe9Nu1o/view?usp=drive_link
+patex_app_claims_20260720.dta: https://drive.google.com/file/d/1PbhSqpQMBsAVegDHWVMRfrHfN-35hPbW/view?usp=sharing 
+patview_patlevel.dta: https://drive.google.com/file/d/1POfYMBlfsf5tYi_wlKnhCVa-XLSmtbit/view?usp=sharing
+
+
 4. Instructions for Replication
-(1)	Download the Repository: Download and extract all files into a local directory.
-(2)	Set the Working Directory: Open 00_master.do and update the global path variable global root to match your local folder path.
-(3)	Install Dependencies: Ensure all required packages listed in Section 1 are installed.
-(4)	Run the Scripts: Run 00_master.do or run scripts 01 through 03 in sequential order. All tables and figures will be automatically exported to the output/ folder.
+a.	Download the Repository: Download and extract all files into a local directory.
+b.	Set the Working Directory: Open code/00_master.do and update the global path variable global root to match your local folder path.
+c.	Install Dependencies: Ensure all required packages listed in Section 1 are installed.
+d.	Run the Scripts: Run 00_master.do or run scripts 01 through 03 in sequential order. All tables and figures will be automatically exported to the output/ folder.
 
 5. Mapping of Code to Tables and Figures
-Paper Element	        Script File	            Output File
-Figures 1-3 & A.1.	  01_figures.do	          output/figure/
-Tables 1-5	          02_main_regressions.do	output/table/
-Table 6-8 & A.1.-A.8. 03_robustness.do	      output/table/
+Paper Element	              Script File	                     Output File
+Figures 1-3 & A.1.	       code/01_figures.do	              output/figure/
+Tables 1-5	              code/02_main_regressions.do       	output/table/
+Table 6-8 & A.1.-A.8.       code/03_robustness.do	       output/table/
 
 6. Contact
 For any questions regarding the data or code, please contact Yi-Ting Hsieh at yhsieh43@wisc.edu
+
