@@ -5,6 +5,6 @@ set more off
 global root "D:\PCR"
 
 
-do "$root/code/01_figures.do"
-do "$root/code/02_main_regressions.do"
-do "$root/code/03_robustness.do"
+do "$root/01_figures.do"
+do "$root/02_main_regressions.do"
+do "$root/03_robustness.do"
