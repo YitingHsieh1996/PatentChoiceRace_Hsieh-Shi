@@ -1,10 +1,10 @@
 **#Figure 1
-use "$root\data\aia_monthidx.dta", clear
+use "$root\aia_monthidx.dta", clear
 twoway line americainventsact Time if Time >= td(01jan2009) & Time <= td(01dec2016), ytitle("Search Index(0-100)")
-graph export "$root\output\figure\fig1.png", replace
+graph export "$root\figure\fig1.png", replace
 
 **#Figure 2
-use "$root\data\survival_anlys_data.dta", clear
+use "$root\survival_anlys_data.dta", clear
 collapse (sum) filing_n, by(week_index ff_domestic) 
 twoway ///
     (line filing_n week_index if ff_domestic == 1, lcolor(blue)) ///
@@ -18,12 +18,12 @@ twoway ///
 	xline(-78, lcolor(gray) lwidth(thin) lpattern(dash)) ///
 	ytitle("Number of Patent Applications") xtitle("Week") ///
     title("Number of Patent Applications by First Filing Country and Week", size(medium))
-graph export "$root\output\figure\fig2.png", replace	
+graph export "$root\figure\fig2.png", replace	
 	
 **#Figure 3
-use "$root\data\survival_anlys_data.dta", clear
+use "$root\survival_anlys_data.dta", clear
 collapse (sum) filing_n, by(week_index row_mode_new ff_domestic) 
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta", assert(master)
+merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 replace lag9_shiftmonthidx_sum_100 = 0 if lag9_shiftmonthidx_sum_100 == .
@@ -89,22 +89,23 @@ coefplot, keep(*.test2#1.ff_domestic) vertical base mcolor("106 208 200") ciopts
     title("Event Study: the Impact of the AIA on Number of Filings") ///
     xtitle("Years (baseline = 2009Jul25, AIA Announcement = 2011Sep16, AIA Implementation= 2013Mar16)", size(small) ) ///
     ytitle("Estimated Coefficients")
-graph export "$root\output\figure\fig3.png", replace
+graph export "$root\figure\fig3.png", replace
 
 **#Figure A.1.	
 eststo es51: reghdfe filing_n ib51.test2##ff_domestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom if week_index >= -200 & week_index <= 104,  absorb(group_fs group_sy)
 
 eststo es101: reghdfe filing_n ib101.test2##ff_domestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom if week_index >= -200 & week_index <= 104,  absorb(group_fs group_sy)
 	
-coefplot (es11,  label("Reference week -190 (main specification)")) ///
-         (es51,  label("Reference week -150")) ///
-         (es101, label("Reference week -100")), ///
+coefplot (es51,  label("Reference week -150")                      mcolor("236 196 77")  lcolor("236 196 77")) ///
+         (es101, label("Reference week -100")                     mcolor("230 100 100") lcolor("230 100 100")) ///
+         (es11,  label("Reference week -190 (main specification)") mcolor("106 208 200") lcolor("106 208 200")), ///
     keep(*.test2#1.ff_domestic) vertical base noci ///
-    byopts(cols(1) title("Event-Study Coefficients Under Alternative Reference Weeks")) ///
-    mcolor("106 208 200") ///
+    recast(connected) msize(vsmall) ///
+    title("Event-Study Coefficients Under Alternative Reference Weeks") ///
+    legend(order(3 1 2) position(6) rows(1) size(small)) ///
     xlabel(1 "2009May16" 122 "2011Sep17" 160 "2012Jun9" 200 "2013Mar16" 252 "2014Mar15" 304 "2015May14", angle(45)) ///
-    yline(0, lcolor("106 208 200") lpattern(dash)) ///
-    xline(122 200, lcolor("236 196 77")) ///
+    yline(0, lcolor(gs10) lpattern(dash)) ///
+    xline(122 200, lcolor("236 196 77") lpattern(shortdash)) ///
     xtitle("Date (AIA Announcement = 2011Sep16, Implementation = 2013Mar16)", size(small)) ///
     ytitle("Estimated Coefficients")
-graph export "$root\output\figure\figA1.png", replace
+graph export "$root\figure\figA1.png", replace
