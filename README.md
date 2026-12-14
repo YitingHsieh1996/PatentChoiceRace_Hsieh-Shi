@@ -32,23 +32,22 @@ Source: Google Trends.
 Variables used: Monthly and weekly search index for the keyword `"America Invents Act"`.
 
 3. Directory Structure
-Folder / File Path	Description
-├── README.md	This documentation file
-├── data/	Cleaned and merged analysis datasets
-│   ├──survival_anlys_data.dta	Application data for filing counts and application status. 
-│   ├──patex_app_claims_20260720.dta	Application data for claim counts
-│   ├──patview_patlevel.dta	Granted patent data for forward citations
-│   ├──aia_shifting_monthidx.dta	Google search index data for control variables
-│   └──aia_monthidx.dta	Google search index data for descriptive figures
-├── code/	
-│   ├── 01_figures.do	Generates Figures 1-3 & A.1.
-│   ├── 02_main_regressions.do	Generates Tables 1-5
-│   └── 03_robustness.do	Generates Tables 6-8 & A.1.-A.8.
-└── output/	
-       ├──  table/	Output directory for generated tables
-       └── figure/	Output directory for generated figures
+```text
+├── README.md                     	This documentation file
+├──survival_anlys_data.dta	       Application data for filing counts and application status. 
+├──patex_app_claims_20260720.dta	Application data for claim counts
+├──patview_patlevel.dta	       Granted patent data for forward citations
+├──aia_shifting_monthidx.dta	Google search index data for control variables
+├──aia_monthidx.dta	              Google search index data for descriptive figures	
+├──00_master.do	              Master script: sets paths, and runs all scripts sequentially	
+├──01_figures.do	              Generates Figures 1-3 & A.1.
+├──02_main_regressions.do	       Generates Tables 1-5
+└──03_robustness.do	              Generates Tables 6-8 & A.1.-A.8.
 
-Since the datasets are larger than 25 MB, we store them on Google Drive.
+```
+Note: All generated figures and tables are saved directly in this same root directory alongside the scripts and datasets (no separate subfolders are used).
+
+Since some datasets are larger than 25 MB, we store them on Zenodo.
 survival_anlys_data.dta : https://drive.google.com/file/d/1W9cDNk69kTEuUVuIObMToKDngwe9Nu1o/view?usp=drive_link
 patex_app_claims_20260720.dta: https://drive.google.com/file/d/1PbhSqpQMBsAVegDHWVMRfrHfN-35hPbW/view?usp=sharing 
 patview_patlevel.dta: https://drive.google.com/file/d/1POfYMBlfsf5tYi_wlKnhCVa-XLSmtbit/view?usp=sharing
