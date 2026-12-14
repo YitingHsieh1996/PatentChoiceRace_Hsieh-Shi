@@ -47,10 +47,7 @@ Variables used: Monthly and weekly search index for the keyword `"America Invent
 ```
 Note: All generated figures and tables are saved directly in this same root directory alongside the scripts and datasets (no separate subfolders are used).
 
-Since some datasets are larger than 25 MB, we store them on Zenodo.
-survival_anlys_data.dta : https://drive.google.com/file/d/1W9cDNk69kTEuUVuIObMToKDngwe9Nu1o/view?usp=drive_link
-patex_app_claims_20260720.dta: https://drive.google.com/file/d/1PbhSqpQMBsAVegDHWVMRfrHfN-35hPbW/view?usp=sharing 
-patview_patlevel.dta: https://drive.google.com/file/d/1POfYMBlfsf5tYi_wlKnhCVa-XLSmtbit/view?usp=sharing
+Since some datasets are larger than 25 MB, we store them on Zenodo (10.5281/zenodo.25163592), including survival_anlys_data.dta, patex_app_claims_20260720.dta, and patview_patlevel.dta
 
 
 4. Instructions for Replication
