@@ -1,7 +1,7 @@
 **#Figure 1
 use "$root\aia_monthidx.dta", clear
 twoway line americainventsact Time if Time >= td(01jan2009) & Time <= td(01dec2016), ytitle("Search Index(0-100)")
-graph export "$root\figure\fig1.png", replace
+graph export "$root\fig1.png", replace
 
 **#Figure 2
 use "$root\survival_anlys_data.dta", clear
@@ -18,12 +18,12 @@ twoway ///
 	xline(-78, lcolor(gray) lwidth(thin) lpattern(dash)) ///
 	ytitle("Number of Patent Applications") xtitle("Week") ///
     title("Number of Patent Applications by First Filing Country and Week", size(medium))
-graph export "$root\figure\fig2.png", replace	
+graph export "$root\fig2.png", replace	
 	
 **#Figure 3
 use "$root\survival_anlys_data.dta", clear
 collapse (sum) filing_n, by(week_index row_mode_new ff_domestic) 
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta"
+merge m:1 week_index using "$root\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 replace lag9_shiftmonthidx_sum_100 = 0 if lag9_shiftmonthidx_sum_100 == .
@@ -79,6 +79,9 @@ gen pi_ffdomestic5 = pre_imp5*ff_domestic
 gen pi_ffdomestic6 = pre_imp6*ff_domestic	
 gen i_ffdomestic = imp*ff_domestic
 
+egen group_fs = group(ff_domestic row_mode_new)
+egen group_sy = group(row_mode_new year)
+
 gen test2 = week_index + 201
 	replace test2 = 0  if week_index < -201
 	
@@ -89,7 +92,7 @@ coefplot, keep(*.test2#1.ff_domestic) vertical base mcolor("106 208 200") ciopts
     title("Event Study: the Impact of the AIA on Number of Filings") ///
     xtitle("Years (baseline = 2009Jul25, AIA Announcement = 2011Sep16, AIA Implementation= 2013Mar16)", size(small) ) ///
     ytitle("Estimated Coefficients")
-graph export "$root\figure\fig3.png", replace
+graph export "$root\fig3.png", replace
 
 **#Figure A.1.	
 eststo es51: reghdfe filing_n ib51.test2##ff_domestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom if week_index >= -200 & week_index <= 104,  absorb(group_fs group_sy)
@@ -108,4 +111,5 @@ coefplot (es51,  label("Reference week -150")                      mcolor("236 1
     xline(122 200, lcolor("236 196 77") lpattern(shortdash)) ///
     xtitle("Date (AIA Announcement = 2011Sep16, Implementation = 2013Mar16)", size(small)) ///
     ytitle("Estimated Coefficients")
-graph export "$root\figure\figA1.png", replace
+
+graph export "$root\figA1.png", replace
