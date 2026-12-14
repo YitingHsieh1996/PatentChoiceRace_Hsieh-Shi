@@ -1,12 +1,19 @@
+********************************************************************************
+* Note: Cox PH models are commented out due to long runtime (several hours). 
+* 		To obtain the Cox PH model results,please navigate to the section 
+*	    "**#Application abandonment --> **Cox" and uncomment the code block 
+*  		(remove /* and */ ).
+********************************************************************************
+
 clear all
 
 ***************************
 **#Number & Log of Filings
 ***************************
-use "$root\data\survival_anlys_data.dta", clear
+use "$root\survival_anlys_data.dta", clear
 collapse (sum) filing_n, by(week_index ff_domestic small) /*3968*/
 
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta", assert(master)
+merge m:1 week_index using "$root\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 
@@ -104,8 +111,8 @@ sum filing_n if d_timeperiod == 2 & ff_domestic == 0 & small == 1
 sum filing_n if d_timeperiod == 3 & ff_domestic == 1 & week_index <= 454 & small == 1 
 sum filing_n if d_timeperiod == 3 & ff_domestic == 0 & week_index <= 454 & small == 1
 
-collapse (sum) filing_n granted, by(week_index ff_domestic) /*1984*/
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta", assert(master)
+collapse (sum) filing_n, by(week_index ff_domestic) /*1984*/
+merge m:1 week_index using "$root\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 
@@ -183,15 +190,14 @@ sum filing_n if d_timeperiod == 2 & ff_domestic == 0
 sum filing_n if d_timeperiod == 3 & ff_domestic == 1 & week_index <= 454 
 sum filing_n if d_timeperiod == 3 & ff_domestic == 0 & week_index <= 454 
 
-use "$root\data\survival_anlys_data.dta", clear
-
 ***************************
 **#Number of Claims
 ***************************
-merge 1:1 application_number using "$root\data\patex_app_claims_20260720.dta", assert(master)
+use "$root\survival_anlys_data.dta", clear
+merge 1:1 application_number using "$root\patex_app_claims_20260720.dta"
 rename _merge merge_appclm
 drop if merge_appclm == 2
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta", assert(master)
+merge m:1 week_index using "$root\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 
@@ -208,6 +214,11 @@ eststo m3:reghdfe num_app_claims ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 im
 sum num_app_claims if week_index <= 454
 
 ** Table 1: Descriptive Statistics - number of claims
+gen d_timeperiod = 0
+	replace d_timeperiod = 1 if week_index <= -79 						/*pre-announcement*/
+	replace d_timeperiod = 2 if week_index >= -78 & week_index <= -1 	/*18 months*/
+	replace d_timeperiod = 3 if week_index >= 0 
+	
 sum num_app_claims if ff_domestic == 1 & week_index <= 454
 sum num_app_claims if ff_domestic == 0 & week_index <= 454
 sum num_app_claims if small == 1 & ff_domestic == 1 & week_index <= 454
@@ -229,15 +240,17 @@ sum num_app_claims if d_timeperiod == 3 & ff_domestic == 0 & small == 1 & week_i
 ***************************
 **#Application abandonment
 ***************************
+gen d_aban = 0
+	replace d_aban = 1 if event == 3
 **LPM
 eststo a1: reghdfe d_aban ann_new2 imp ff_domestic a_ffdomestic_new2 i_ffdomestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom if week_index <= 454, absorb(year) vce(cluster week_index)
 eststo a2: reghdfe d_aban ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic a_ffdomestic_new1 pi_ffdomestic3 pi_ffdomestic4 pi_ffdomestic5 pi_ffdomestic6 i_ffdomestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom if week_index <= 454, absorb(year) vce(cluster week_index)
-eststo a3: reghdfe d_aban ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic small ffdomestic_small a_ffdomestic_new1 a_small_new1 a_triple_new1 pi_ffdomestic3 pi_small3 pi_triple3 pi_ffdomestic4 pi_small4 pi_triple4 pi_ffdomestic5 pi_small5 pi_triple5 pi_ffdomestic6 pi_small6 pi_triple6 i_ffdomestic i_small i_triple lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom lag9_shftmonidx100_small lag9_shftmonidx100_dom_small if week_index <= 454, absorb(year) vce(cluster week_index
+eststo a3: reghdfe d_aban ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic small ffdomestic_small a_ffdomestic_new1 a_small_new1 a_triple_new1 pi_ffdomestic3 pi_small3 pi_triple3 pi_ffdomestic4 pi_small4 pi_triple4 pi_ffdomestic5 pi_small5 pi_triple5 pi_ffdomestic6 pi_small6 pi_triple6 i_ffdomestic i_small i_triple lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom lag9_shftmonidx100_small lag9_shftmonidx100_dom_small if week_index <= 454, absorb(year) vce(cluster week_index)
 
 **Cox
-stset survival_week1, failure(event == 3)
+/*stset survival_week1, failure(event == 3)
 stcox ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic a_ffdomestic_new1 pi_ffdomestic3 pi_ffdomestic4 pi_ffdomestic5 pi_ffdomestic6 i_ffdomestic lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom i.year if week_index <= 454, vce(cluster week_index)
-stcox ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic small ffdomestic_small a_ffdomestic_new1 a_small_new1 a_triple_new1 pi_ffdomestic3 pi_small3 pi_triple3 pi_ffdomestic4 pi_small4 pi_triple4 pi_ffdomestic5 pi_small5 pi_triple5 pi_ffdomestic6 pi_small6 pi_triple6 i_ffdomestic i_small i_triple lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom lag9_shftmonidx100_small lag9_shftmonidx100_dom_small i.year if week_index <= 454, vce(cluster week_index)	
+stcox ann_new1 pre_imp3 pre_imp4 pre_imp5 pre_imp6 imp ff_domestic small ffdomestic_small a_ffdomestic_new1 a_small_new1 a_triple_new1 pi_ffdomestic3 pi_small3 pi_triple3 pi_ffdomestic4 pi_small4 pi_triple4 pi_ffdomestic5 pi_small5 pi_triple5 pi_ffdomestic6 pi_small6 pi_triple6 i_ffdomestic i_small i_triple lag9_shiftmonthidx_sum_100 lag9_shftmonidx100_dom lag9_shftmonidx100_small lag9_shftmonidx100_dom_small i.year if week_index <= 454, vce(cluster week_index)*/	
 
 ** Mean of Dep. Var.
 sum d_aban if week_index <= 454
@@ -263,8 +276,8 @@ sum d_aban if small == 1 & d_timeperiod == 3 & ff_domestic == 0 & week_index <= 
 ***************************
 **#2-year forward citations
 ***************************
-use "$root\data\patview_patlevel.dta", clear
-merge m:1 week_index using "$root\data\aia_shifting_monthidx.dta", assert(master)
+use "$root\patview_patlevel.dta", clear
+merge m:1 week_index using "$root\aia_shifting_monthidx.dta"
 drop if _merge == 2
 rename _merge merge_monidx
 
@@ -348,7 +361,7 @@ sum patent_n if d_timeperiod == 3 & ff_domestic == 0 & week_index <= 454
 ********************************************************************************
 
 **# Table 2 The impact of the AIA on Number of Filings, Log of Filings and Number of Claims
-esttab f1 f2 l1 l2 m1 m2 using "$root\output\table\table2.csv", ///
+esttab f1 f2 l1 l2 m1 m2 using "$root\table2.csv", ///
     replace ///
     se star(* 0.1 ** 0.05 *** 0.01) ///
     b(3) se(3) ///
@@ -356,7 +369,7 @@ esttab f1 f2 l1 l2 m1 m2 using "$root\output\table\table2.csv", ///
     stats(N r2_a, labels("Observations" "Adjusted R2"))	
 	
 **# Table 3 Firm-Size heterogeneity analysis of the AIA on Number of Filings, Log of Filings and Number of Claims
-esttab f3 l3 m3 using "$root\output\table\table3.csv", ///
+esttab f3 l3 m3 using "$root\table3.csv", ///
     replace ///
     se star(* 0.1 ** 0.05 *** 0.01) ///
     b(3) se(3) ///
@@ -364,7 +377,7 @@ esttab f3 l3 m3 using "$root\output\table\table3.csv", ///
     stats(N r2_a, labels("Observations" "Adjusted R2"))	
 	
 **# Table 4 The impact of the AIA on Application Abandonment and Two-Year Forward Citations
-esttab a1 a2 c1 c2 using "$root\output\table\table4.csv", ///
+esttab a1 a2 c1 c2 using "$root\table4.csv", ///
     replace ///
     se star(* 0.1 ** 0.05 *** 0.01) ///
     b(5) se(5) ///
@@ -372,7 +385,7 @@ esttab a1 a2 c1 c2 using "$root\output\table\table4.csv", ///
     stats(N r2_a, labels("Observations" "Adjusted R2"))	
 	
 **# Table 5	Firm-Size heterogeneity analysis of the AIA on Application Abandonment and Two-Year Forward Citations
-esttab a3 c3 using "$root\output\table\table5.csv", ///
+esttab a3 c3 using "$root\table5.csv", ///
     replace ///
     se star(* 0.1 ** 0.05 *** 0.01) ///
     b(5) se(5) ///
